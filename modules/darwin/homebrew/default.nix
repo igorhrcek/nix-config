@@ -19,7 +19,6 @@
     ];
 
     casks = [
-      "alfred"
       "1password"
       "affinity-designer"
       "affinity-photo"
@@ -57,6 +56,8 @@
       "spotify"
       "swiftbar"
       "the-unarchiver"
+      "tailscale"
+      "tinycast"
       "viber"
       "vorssaint"
       "visual-studio-code"
@@ -77,6 +78,7 @@
       "Pixelmator Pro" = 1289583905;
       "Telegram" = 747648890;
       "Things" = 904280696;
+      "TestFlight" = 899247664;
     };
   };
 }

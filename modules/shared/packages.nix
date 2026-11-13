@@ -74,6 +74,8 @@ in
 
     lazydocker
 
+    neovim
+
     go
     hugo
 
@@ -112,6 +114,7 @@ in
     cloudflared
     go-task
     talosctl
+    tailscale
     yq
     helmfile
     kubeconform
