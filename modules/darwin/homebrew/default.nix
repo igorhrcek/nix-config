@@ -16,6 +16,7 @@
       "nss"
       "vitobotta/tap/hetzner_k3s"
       "can1357/tap/omp"
+      "deepanshumishraa/tap/leaf"
     ];
 
     casks = [
@@ -27,9 +28,7 @@
       "brave-browser"
       "bambu-studio"
       "bettertouchtool"
-      "burp-suite"
       "cmux"
-      "espanso"
       "cleanshot"
       "cloudflare-warp"
       "cryptomator"
@@ -42,15 +41,12 @@
       "insta360-link-controller"
       "keycastr"
       "little-snitch"
-      "lm-studio"
       "mole-app"
       "medis"
       "numi"
-      "ollama-app"
       "orbstack"
       "protonvpn"
       "rapidapi"
-      "runjs"
       "slack"
       "syntax-highlight"
       "spotify"
@@ -75,7 +71,6 @@
       "Keynote" = 361285480;
       "Numbers" = 361304891;
       "Pages" = 361309726;
-      "Pixelmator Pro" = 1289583905;
       "Telegram" = 747648890;
       "Things" = 904280696;
       "TestFlight" = 899247664;

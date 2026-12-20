@@ -8,6 +8,7 @@
     ../../modules/shared
     ../../modules/shared/cachix
     ../../modules/darwin/homebrew
+    ../../modules/darwin/nix-maintenance.nix
   ];
 
   nixpkgs.config.allowUnfree = true;

@@ -65,6 +65,11 @@
       flake = false;
     };
 
+    leaf = {
+      url = "github:DeepanshuMishraa/homebrew-tap";
+      flake = false;
+    };
+
     homebrew-bundle = {
       url = "github:homebrew/homebrew-bundle";
       flake = false;
@@ -121,6 +126,7 @@
         talhelper = talhelper.packages.${prev.stdenv.hostPlatform.system}.default;
       })
       (import ./modules/shared/overlays/llm.nix)
+      (import ./modules/shared/overlays/hadolint.nix)
     ];
     supportedSystems = ["x86_64-linux" "aarch64-linux" "aarch64-darwin"];
   in
@@ -179,6 +185,7 @@
                 "ddev/ddev" = inputs.ddev;
                 "vitobotta/tap" = inputs.hetzner_k3s;
                 "can1357/homebrew-tap" = inputs.omp;
+                "deepanshumishraa/tap" = inputs.leaf;
               };
               mutableTaps = true;
             };
