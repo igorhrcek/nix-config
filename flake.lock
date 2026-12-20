@@ -385,11 +385,11 @@
     "homebrew-core": {
       "flake": false,
       "locked": {
-        "lastModified": 1797799654,
-        "narHash": "sha256-LV5ftlTTqeGtqicDW9leQ2eNZxanzytPLgOBMDGikYY=",
+        "lastModified": 1797800189,
+        "narHash": "sha256-1gd1y1+wjW/ClECuyFizqEoSnPQEWvOpF4Svr+eJqBk=",
         "owner": "homebrew",
         "repo": "homebrew-core",
-        "rev": "24f7cfd3a06819587632782d13f2412d904050bc",
+        "rev": "58d663d50ba5c0e078409b83dcbf4489e115668a",
         "type": "github"
       },
       "original": {
