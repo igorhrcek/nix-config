@@ -5,6 +5,7 @@ in
   shared-packages
   ++ [
     duti
+    mas
     stress
     stable.lsp-ai
     bundler

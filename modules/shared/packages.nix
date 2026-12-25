@@ -128,7 +128,6 @@ with pkgs; [
     kubecm
 
     timg
-    mas
 
     rustup
     lsd

@@ -1,4 +1,22 @@
-{config, ...}: {
+{
+  config,
+  inputs,
+  ...
+}: {
+  nix-homebrew = {
+    enable = true;
+    user = "igor";
+    taps = {
+      "homebrew/homebrew-core" = inputs.homebrew-core;
+      "homebrew/homebrew-cask" = inputs.homebrew-cask;
+      "ddev/ddev" = inputs.ddev;
+      "vitobotta/tap" = inputs.hetzner_k3s;
+      "can1357/homebrew-tap" = inputs.omp;
+      "deepanshumishraa/tap" = inputs.leaf;
+    };
+    mutableTaps = true;
+  };
+
   homebrew = {
     enable = true;
     onActivation.cleanup = "uninstall";

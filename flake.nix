@@ -3,7 +3,7 @@
 
   inputs = {
     nixpkgs.url = "github:NixOS/nixpkgs/nixpkgs-unstable";
-    nixpkgs-stable.url = "github:NixOS/nixpkgs/nixpkgs-25.05-darwin";
+    nixpkgs-stable.url = "github:NixOS/nixpkgs/nixpkgs-26.05-darwin";
     flake-utils.url = "github:numtide/flake-utils";
     catppuccin.url = "github:catppuccin/nix";
 
@@ -137,10 +137,6 @@
         config.allowUnfree = true;
       };
     in {
-      packages = {
-        inherit (pkgs);
-      };
-
       devShells.default = pkgs.mkShell {
         packages = with pkgs; [
           nixpkgs-fmt
@@ -148,49 +144,33 @@
           talhelper
         ];
       };
-
-      packages.homeConfigurations.linux = home-manager.lib.homeManagerConfiguration {
-        inherit pkgs;
+    })
+    // {
+      homeConfigurations.linux = home-manager.lib.homeManagerConfiguration {
+        pkgs = import nixpkgs {
+          system = "x86_64-linux";
+          inherit overlays;
+          config.allowUnfree = true;
+        };
         modules = [
           ./hosts/linux
           catppuccin.homeModules.catppuccin
         ];
         extraSpecialArgs = {inherit inputs;};
       };
-    })
-    // {
+
       darwinConfigurations.Netrunner = darwin.lib.darwinSystem {
         system = "aarch64-darwin";
-        pkgs = import nixpkgs{
+        pkgs = import nixpkgs {
           system = "aarch64-darwin";
           inherit overlays;
           config.allowUnfree = true;
         };
         modules = [
-          mailerlite.modules.darwin.defaults
           home-manager.darwinModules.home-manager
-          ./hosts/darwin
           nix-homebrew.darwinModules.nix-homebrew
-          {
-	    nix.enable = false;
-            mailerlite.team = "sre";
-            # The updater defaults to ~/nix-config (the stale install template,
-            # host IgorsMacBookPro, no fish) and switches the system to it.
-            mailerlite.autoUpdate.userConfigPath = "/Users/igor/Projects/private/nix-config";
-            nix-homebrew = {
-              enable = true;
-              user = "igor";
-              taps = {
-                "homebrew/homebrew-core" = inputs.homebrew-core;
-                "homebrew/homebrew-cask" = inputs.homebrew-cask;
-                "ddev/ddev" = inputs.ddev;
-                "vitobotta/tap" = inputs.hetzner_k3s;
-                "can1357/homebrew-tap" = inputs.omp;
-                "deepanshumishraa/tap" = inputs.leaf;
-              };
-              mutableTaps = true;
-            };
-          }
+          ./hosts/darwin
+          ./modules/darwin/mailerlite.nix
         ];
         specialArgs = {inherit inputs;};
       };
