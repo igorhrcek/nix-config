@@ -6,6 +6,7 @@ in
   ++ [
     duti
     stress
-    lsp-ai
+    stable.lsp-ai
     bundler
+    scotty
   ]

@@ -1,7 +1,5 @@
-{pkgs}: let
-  customPackages = import ./packages {inherit pkgs;};
-in
-  with pkgs; [
+{pkgs}:
+with pkgs; [
     _1password-cli
     bat
     curl
@@ -20,7 +18,7 @@ in
     imagemagick
     jq
     mc
-    mtr
+    stable.mtr
     netcat
     nmap
     ngrok
@@ -91,7 +89,7 @@ in
       ps.llm-cmd
       ps.ruff
       ps.pillow
-      customPackages.llm-openrouter
+      ps.llm-openrouter
     ]))
 
     bun
@@ -108,7 +106,7 @@ in
     zulu
 
     tshark
-    nixd
+    stable.nixd
 
     codex
     claude-code

@@ -23,16 +23,8 @@
       inputs.nixpkgs-stable.follows = "nixpkgs-stable";
     };
 
-    # nix-homebrew pins brew to an old release tag; track master so brew
-    # never lags behind the auto-updated homebrew-core formulae DSL
-    brew-src = {
-      url = "github:Homebrew/brew";
-      flake = false;
-    };
-
     nix-homebrew = {
       url = "github:zhaofengli/nix-homebrew";
-      inputs.brew-src.follows = "brew-src";
     };
 
     homebrew-core = {
@@ -93,6 +85,10 @@
       url = "github:sadjow/claude-code-nix";
       inputs.nixpkgs.follows = "nixpkgs";
     };
+
+    # Private repo: fetched with the GitHub token in ~/.config/nix/nix.conf.
+    # No nixpkgs follows, so it builds with the Go its own lock was tested with.
+    scotty.url = "github:mailerlite/scotty";
   };
 
   outputs = {
@@ -109,6 +105,7 @@
     talosctl,
     claude-code,
     sofka,
+    scotty,
     ...
   } @ inputs: let
     overlays = [
@@ -124,6 +121,10 @@
       })
       (final: prev: {
         talhelper = talhelper.packages.${prev.stdenv.hostPlatform.system}.default;
+      })
+      # Replaces nixpkgs' unrelated scotty with the MailerLite SRE tool
+      (final: prev: {
+        scotty = scotty.packages.${prev.stdenv.hostPlatform.system}.default;
       })
       (import ./modules/shared/overlays/llm.nix)
       (import ./modules/shared/overlays/hadolint.nix)
