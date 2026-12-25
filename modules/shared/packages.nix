@@ -37,9 +37,12 @@ in
     wget
     android-tools
 
+    antigravity-cli
+
     attic-client
     nil
     alejandra
+    statix
 
     php84
     php84Packages.composer

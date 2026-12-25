@@ -1,4 +1,11 @@
 {...}: {
+  # Installs the theme file and sets settings.theme.name to match.
+  catppuccin.atuin = {
+    enable = true;
+    flavor = "frappe";
+    accent = "blue";
+  };
+
   programs.atuin = {
     enable = true;
     flags = [
@@ -19,8 +26,15 @@
       sync = {
         records = true;
       };
-      theme = {
-        name = "catppuccin-frappe-blue";
+      # autostart lets the CLI run the daemon itself (a launchd agent on macOS);
+      # `atuin daemon start` only runs it in the foreground.
+      daemon = {
+        enabled = true;
+        autostart = true;
+      };
+      # Capture agent sessions (needs the daemon) and sync them like history.
+      threads = {
+        enabled = true;
       };
     };
   };
