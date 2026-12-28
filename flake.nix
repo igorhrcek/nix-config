@@ -5,6 +5,10 @@
     nixpkgs.url = "github:NixOS/nixpkgs/nixpkgs-unstable";
     nixpkgs-stable.url = "github:NixOS/nixpkgs/nixpkgs-26.05-darwin";
     flake-utils.url = "github:numtide/flake-utils";
+    flake-parts = {
+      url = "github:hercules-ci/flake-parts";
+      inputs.nixpkgs-lib.follows = "nixpkgs";
+    };
     catppuccin.url = "github:catppuccin/nix";
 
     home-manager = {
@@ -15,12 +19,6 @@
     darwin = {
       url = "github:lnl7/nix-darwin";
       inputs.nixpkgs.follows = "nixpkgs";
-    };
-
-    mailerlite = {
-      url = "path:/Users/igor/.config/mailerlite/nix-config";
-      inputs.nixpkgs.follows = "nixpkgs";
-      inputs.nixpkgs-stable.follows = "nixpkgs-stable";
     };
 
     nix-homebrew = {
@@ -37,9 +35,27 @@
       flake = false;
     };
 
+    homebrew-katamaran = {
+      url = "github:nklmilojevic/homebrew-katamaran";
+      flake = false;
+    };
+
     sofka = {
       url = "github:nklmilojevic/sofka";
       inputs.nixpkgs.follows = "nixpkgs";
+    };
+
+    enklava = {
+      url = "github:nklmilojevic/enklava";
+      inputs.nixpkgs.follows = "nixpkgs";
+      inputs.flake-parts.follows = "flake-parts";
+      inputs.home-manager.follows = "home-manager";
+    };
+
+    sefko = {
+      url = "github:nklmilojevic/sefko";
+      inputs.nixpkgs.follows = "nixpkgs";
+      inputs.home-manager.follows = "home-manager";
     };
 
     ddev = {
@@ -85,17 +101,12 @@
       url = "github:sadjow/claude-code-nix";
       inputs.nixpkgs.follows = "nixpkgs";
     };
-
-    # Private repo: fetched with the GitHub token in ~/.config/nix/nix.conf.
-    # No nixpkgs follows, so it builds with the Go its own lock was tested with.
-    scotty.url = "github:mailerlite/scotty";
   };
 
   outputs = {
     self,
     nixpkgs,
     flake-utils,
-    mailerlite,
     home-manager,
     darwin,
     nix-homebrew,
@@ -105,14 +116,12 @@
     talosctl,
     claude-code,
     sofka,
-    scotty,
     ...
   } @ inputs: let
-    overlays = [
+    sharedOverlays = [
       talosctl.overlays.default
       claude-code.overlays.default
       sofka.overlays.default
-      # mailerlite modules (e.g. helm) expect pkgs.stable; mirror their overlay
       (final: _prev: {
         stable = import inputs.nixpkgs-stable {
           system = final.stdenv.hostPlatform.system;
@@ -122,9 +131,8 @@
       (final: prev: {
         talhelper = talhelper.packages.${prev.stdenv.hostPlatform.system}.default;
       })
-      # Replaces nixpkgs' unrelated scotty with the MailerLite SRE tool
-      (final: prev: {
-        scotty = scotty.packages.${prev.stdenv.hostPlatform.system}.default;
+      (final: _prev: {
+        omlx = final.callPackage ./pkgs/omlx.nix {};
       })
       (import ./modules/shared/overlays/llm.nix)
       (import ./modules/shared/overlays/hadolint.nix)
@@ -133,7 +141,8 @@
   in
     flake-utils.lib.eachSystem supportedSystems (system: let
       pkgs = import nixpkgs {
-        inherit system overlays;
+        inherit system;
+        overlays = sharedOverlays;
         config.allowUnfree = true;
       };
     in {
@@ -146,10 +155,14 @@
       };
     })
     // {
+      lib = {
+        inherit sharedOverlays;
+      };
+
       homeConfigurations.linux = home-manager.lib.homeManagerConfiguration {
         pkgs = import nixpkgs {
           system = "x86_64-linux";
-          inherit overlays;
+          overlays = sharedOverlays;
           config.allowUnfree = true;
         };
         modules = [
@@ -159,18 +172,17 @@
         extraSpecialArgs = {inherit inputs;};
       };
 
-      darwinConfigurations.Netrunner = darwin.lib.darwinSystem {
+      darwinConfigurations.Mikoshi = darwin.lib.darwinSystem {
         system = "aarch64-darwin";
         pkgs = import nixpkgs {
           system = "aarch64-darwin";
-          inherit overlays;
+          overlays = sharedOverlays;
           config.allowUnfree = true;
         };
         modules = [
           home-manager.darwinModules.home-manager
           nix-homebrew.darwinModules.nix-homebrew
-          ./hosts/darwin
-          ./modules/darwin/mailerlite.nix
+          ./hosts/mikoshi
         ];
         specialArgs = {inherit inputs;};
       };
