@@ -6,6 +6,7 @@ vars:
   HOME_DIR: /Users/{{.USERNAME}}
   HOSTNAME:
     sh: scutil --get ComputerName 2>/dev/null || uname -n
+  FLAKE_DIR: '{{if eq .HOSTNAME "Netrunner"}}./hosts/netrunner{{else}}.{{end}}'
   OS:
     sh: uname -s
   SECRETS_FILE: "{{.HOME}}/.config/fish/secrets.fish"
@@ -25,7 +26,7 @@ tasks:
       - |
         if [ "{{.OS}}" = "Darwin" ]; then
           echo "Building Nix-Darwin configuration..."
-          nix build .#darwinConfigurations.{{.HOSTNAME}}.system
+          nix build {{.FLAKE_DIR}}#darwinConfigurations.{{.HOSTNAME}}.system
         else
           echo "Building Nix Home Manager configuration for Linux..."
           nix build .#homeConfigurations.linux.activationPackage
@@ -38,13 +39,15 @@ tasks:
         set -e
         if [ "{{.OS}}" = "Darwin" ]; then
           echo "Switching to the new Nix-Darwin configuration..."
-          sudo ./result/sw/bin/darwin-rebuild switch --flake .#{{.HOSTNAME}}
-          /run/current-system/sw/bin/ml-record-applied
+          sudo ./result/sw/bin/darwin-rebuild switch --flake {{.FLAKE_DIR}}#{{.HOSTNAME}}
+          if [ -x /run/current-system/sw/bin/ml-record-applied ]; then
+            /run/current-system/sw/bin/ml-record-applied
+          fi
         else
           echo "Activating the new Home Manager configuration for Linux..."
           ./result/activate
         fi
-    desc: Apply the new configuration and record the company release
+    desc: Apply the new configuration and record the company release if present
 
   post-switch:
     cmds:
@@ -67,7 +70,11 @@ tasks:
     cmds:
       - echo "Updating flake.lock..."
       - nix flake update
-    desc: Update the flake.lock file
+      - |
+        if [ "{{.HOSTNAME}}" = "Netrunner" ]; then
+          nix flake update --flake ./hosts/netrunner
+        fi
+    desc: Update the flake.lock file(s)
 
   clean:
     cmds:
@@ -90,14 +97,17 @@ tasks:
   update-mailerlite:
     cmds:
       - echo "Updating mailerlite flake input..."
-      - nix flake update mailerlite
+      - nix flake update mailerlite --flake ./hosts/netrunner
     desc: Update the mailerlite flake input
 
   darwin-refresh:
     cmds:
       - echo "Refreshing Nix-Darwin configuration..."
-      - sudo darwin-rebuild switch --flake . --show-trace
-      - /run/current-system/sw/bin/ml-record-applied
+      - sudo darwin-rebuild switch --flake {{.FLAKE_DIR}}#{{.HOSTNAME}} --show-trace
+      - |
+        if [ -x /run/current-system/sw/bin/ml-record-applied ]; then
+          /run/current-system/sw/bin/ml-record-applied
+        fi
     desc: Refresh Nix-Darwin configuration
 
   universal-build:
@@ -121,12 +131,17 @@ tasks:
     desc: Install Nix package manager
 
   all-secrets:
-    deps:
-      [
-        generate-secrets,
-        generate-ssh-config,
-        generate-age-key,
-      ]
+    cmds:
+      - task: generate-age-key
+      - task: netrunner-secrets
+
+  netrunner-secrets:
+    internal: true
+    status:
+      - test "{{.HOSTNAME}}" != "Netrunner"
+    cmds:
+      - task: generate-secrets
+      - task: generate-ssh-config
 
   generate-secrets:
     cmds:
