@@ -14,7 +14,7 @@ in {
     team = "sre";
     # The updater defaults to ~/nix-config (the stale install template,
     # host IgorsMacBookPro, no fish) and switches the system to it.
-    autoUpdate.userConfigPath = "/Users/${user}/Projects/private/nix-config";
+    autoUpdate.userConfigPath = "/Users/${user}/Projects/private/nix-config/hosts/netrunner";
   };
 
   # Called only after a successful switch, using the activated release.
@@ -28,7 +28,7 @@ in {
   ];
 
   home-manager.users.${user} = {pkgs, ...}: let
-    myPackages = pkgs.callPackage ./packages.nix {};
+    myPackages = pkgs.callPackage ../../hosts/netrunner/packages.nix {};
     myPackageNames = map (p: p.pname or (builtins.parseDrvName p.name).name) myPackages;
     # Filter out mailerlite packages that overlap with ours (different nixpkgs pins
     # cause version conflicts, e.g. k9s) and pre-commit (pulls in dotnet -> swift).

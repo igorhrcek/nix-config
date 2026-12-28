@@ -1,0 +1,49 @@
+{
+  config,
+  inputs,
+  ...
+}: {
+  nix-homebrew = {
+    enable = true;
+    user = "igor";
+    taps = {
+      "homebrew/homebrew-core" = inputs.homebrew-core;
+      "homebrew/homebrew-cask" = inputs.homebrew-cask;
+      "can1357/homebrew-tap" = inputs.omp;
+      "deepanshumishraa/tap" = inputs.leaf;
+      "nklmilojevic/homebrew-katamaran" = inputs.homebrew-katamaran;
+    };
+    mutableTaps = true;
+  };
+
+  homebrew = {
+    enable = true;
+    onActivation.cleanup = "uninstall";
+    onActivation.upgrade = true;
+
+    taps = builtins.attrNames config.nix-homebrew.taps;
+    brews = [
+      "atuin"
+      "llama.cpp"
+      "can1357/tap/omp"
+      "deepanshumishraa/tap/leaf"
+    ];
+
+    casks = [
+      "1password"
+      "brave-browser"
+      "cloudflare-warp"
+      "google-chrome"
+      "little-snitch"
+      "lm-studio"
+      "nklmilojevic/katamaran/katamaran"
+      "protonvpn"
+      "spotify"
+      "tablepro"
+      "visual-studio-code"
+      "vorssaint"
+    ];
+
+    masApps = {};
+  };
+}
