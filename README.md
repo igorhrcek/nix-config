@@ -21,9 +21,9 @@ Each macOS host directory (`hosts/netrunner/`, `hosts/mikoshi/`) owns its own `s
 `Taskfile.yaml` automatically selects the right flake (`./hosts/netrunner` on `Netrunner`, `.` on `Mikoshi`) from `scutil --get ComputerName`:
 
 - **`task universal-build`**: Build and switch the current machine.
-- **`task company-build`** *(Netrunner)*: Update the `mailerlite` input, build, switch, and record the applied release.
+- **`task company-build`** *(Netrunner)*: Sync `base` with root `flake.lock`, update the `mailerlite` input, build, switch, and record the applied release.
 - **`task build`** / **`task switch`**: Build or apply separately.
-- **`task update`**: Update root `flake.lock` (and `hosts/netrunner/flake.lock` on `Netrunner`).
+- **`task update`**: Update root `flake.lock` (and `hosts/netrunner/flake.lock` on `Netrunner`). Because Nix flattens `base` (`path:../..`) into `hosts/netrunner/flake.lock`, run `task company-build` or `nix flake update base --flake ./hosts/netrunner` after pulling root `flake.lock` updates onto `Netrunner`.
 - **`task clean`**: Remove `./result`.
 
 ---

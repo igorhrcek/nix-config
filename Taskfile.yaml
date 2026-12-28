@@ -96,9 +96,9 @@ tasks:
 
   update-mailerlite:
     cmds:
-      - echo "Updating mailerlite flake input..."
-      - nix flake update mailerlite --flake ./hosts/netrunner
-    desc: Update the mailerlite flake input
+      - echo "Updating base and mailerlite flake inputs..."
+      - nix flake update base mailerlite --flake ./hosts/netrunner
+    desc: Sync Netrunner lockfile with root base and update mailerlite input
 
   darwin-refresh:
     cmds:

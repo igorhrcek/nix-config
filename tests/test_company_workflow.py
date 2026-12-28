@@ -73,7 +73,7 @@ class CompanyWorkflowTest(unittest.TestCase):
         self.assertEqual(
             events,
             [
-                "nix:flake update mailerlite --flake ./hosts/netrunner",
+                "nix:flake update base mailerlite --flake ./hosts/netrunner",
                 "nix:build ./hosts/netrunner#darwinConfigurations.Netrunner.system",
                 "sudo:./result/sw/bin/darwin-rebuild switch --flake ./hosts/netrunner#Netrunner",
                 "stamp",
@@ -82,7 +82,7 @@ class CompanyWorkflowTest(unittest.TestCase):
 
     def test_netrunner_failure_stops_workflow(self):
         stages = [
-            "nix:flake update mailerlite --flake ./hosts/netrunner",
+            "nix:flake update base mailerlite --flake ./hosts/netrunner",
             "nix:build ./hosts/netrunner#darwinConfigurations.Netrunner.system",
             "sudo:./result/sw/bin/darwin-rebuild switch --flake ./hosts/netrunner#Netrunner",
             "stamp",
