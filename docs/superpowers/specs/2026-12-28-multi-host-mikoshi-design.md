@@ -24,7 +24,7 @@ The current repository hardcodes a single Darwin host (`Netrunner`), mixes Maile
 ### Non-Goals
 - Changing `homeConfigurations.linux` behavior (must continue evaluating identically).
 - Migrating `Netrunner` to `enklava` or `sefko` (`Netrunner` keeps its current 1Password SSH agent and `op-ssh-sign`).
-- Automating one-time interactive bootstrap steps on `Mikoshi` (registering the Secure Enclave key with GitHub, creating the 1Password Service Account token file, pushing Thurm binaries from `Netrunner`, cloning LazyVim starter config). These are documented as a short bootstrap checklist in `README.md`.
+- Automating one-time interactive bootstrap steps on `Mikoshi` (registering the Secure Enclave key with GitHub, creating the 1Password Service Account token file, pushing Thurm binaries from `Netrunner`, installing `Rex.app` directly from Superlogical, cloning LazyVim starter config). These are documented as a short bootstrap checklist in `README.md`.
 
 ### Anti-Goals
 - Leaving `mailerlite` or `scotty` in the root `flake.nix` where Nix input resolution would fail on `Mikoshi`.
@@ -103,7 +103,7 @@ modules/
     programs/
       krewfile.nix                           # Shared krewfile Home Manager config (indexes + all plugins incl. rook-ceph)
       rex/default.nix                        # Fish interactiveShellInit restoring $REX_BIN_DIR first on PATH
-      fish/default.nix                       # Shared fish config (SSH_AUTH_SOCK moved to 1password-agent)
+      fish/default.nix                       # Shared fish config (SSH_AUTH_SOCK moved to 1password-agent; EDITOR overridable per host)
       git/default.nix                        # Shared git config (signing.key & gpg.ssh.program use lib.mkDefault)
       ... (existing shared program modules unchanged)
 ```
@@ -150,6 +150,7 @@ modules/
     - `services.tailscale.enable = true` (boot-time `tailscaled` LaunchDaemon — no GUI `tailscale-app` cask).
     - `power = { restartAfterPowerFailure = true; restartAfterFreeze = true; };` + activation script `pmset -a sleep 0 disksleep 0 womp 1 tcpkeepalive 1`.
     - `security.sudo.extraConfig = "igor ALL=(ALL) NOPASSWD: ALL";` (no Touch ID over SSH).
+    - **Scheduled Nix GC (builder call):** Weekly `launchd.daemons.nix-gc` running `/nix/var/nix/profiles/default/bin/nix-collect-garbage --delete-older-than 30d` (Sundays 12:30, before `nix-optimise` at 13:00), because `Mikoshi` does not run `mailerlite.autoUpdate`'s weekly GC. `Netrunner` stays untouched.
   - Mikoshi `system.defaults`: Finder, NSGlobalDomain, loginwindow, CustomUserPreferences, and Dock pinned apps:
     - `/Applications/Brave Browser.app/`
     - `/Applications/Visual Studio Code.app/`
@@ -165,6 +166,7 @@ modules/
     - `"can1357/homebrew-tap" = inputs.omp;`
     - `"deepanshumishraa/tap" = inputs.leaf;`
     - `"nklmilojevic/homebrew-katamaran" = inputs.homebrew-katamaran;`
+  - `homebrew`: `enable = true; onActivation = { cleanup = "uninstall"; upgrade = true; };` *(builder call: mirrors `Netrunner`; manually installed apps like `Thurm.app` and `Rex.app` are unaffected by Brewfile cleanup)*.
   - `brews`: `atuin`, `llama.cpp`, `can1357/tap/omp`, `deepanshumishraa/tap/leaf`.
   - `casks`: `1password`, `brave-browser`, `cloudflare-warp`, `google-chrome`, `little-snitch`, `lm-studio`, `nklmilojevic/katamaran/katamaran`, `protonvpn`, `spotify`, `tablepro`, `visual-studio-code`, `vorssaint`.
   - `masApps = {};`
@@ -177,8 +179,10 @@ modules/
     - `../../modules/darwin/programs/enklava`
     - `../../modules/darwin/programs/sefko`
   - Packages: `core` + `languages` + `k8s-cloud` + `ai-agents` + Darwin CLI extras (`duti`, `stress`, `stable.lsp-ai`, `bundler`).
+  - **SSH config ownership (builder call):** Enable `programs.ssh.enable = true;` (with `enableDefaultConfig = false` if required by HM) in `hosts/mikoshi/home.nix` so `enklava` automatically adds `Include ~/.ssh/enclave.conf` into `~/.ssh/config` and unattended `git push` works out of the box.
+  - **`$EDITOR` override (builder call):** Override `EDITOR` to `nvim` in `hosts/mikoshi/home.nix` (`programs.fish.interactiveShellInit` via `lib.mkAfter`) so remote SSH/Thurm/Rex sessions don't hang waiting on `code -w`, while `Netrunner` and `linux` keep `code -w`.
   - `neovim` + LazyVim CLI dependencies (`ripgrep`, `fd`, `tree-sitter`, `lazygit`, `git`) are provided via `core.nix`; `~/.config/nvim` stays unmanaged for LazyVim.
-  - `Thurm`: binaries pushed from `Netrunner` via `thurm remote install` (not managed via Nix/Homebrew).
+  - `Thurm` & `Rex`: `Thurm` binaries pushed from `Netrunner` via `thurm remote install`; `Rex.app` installed manually from Superlogical (documented in `README.md` bootstrap checklist).
 - **Headless auth & LLM modules on Mikoshi:**
   - **`modules/darwin/programs/enklava/default.nix`:**
     - `programs.enklava.enable = true;`
@@ -200,6 +204,7 @@ modules/
 - `darwin-refresh`: switches to `{{.FLAKE_DIR}}#{{.HOSTNAME}}`, guarding `ml-record-applied`.
 - `update`: updates root `flake.lock` (and if `HOSTNAME == "Netrunner"`, also updates `hosts/netrunner/flake.lock`).
 - `update-mailerlite`: runs `nix flake update mailerlite --flake ./hosts/netrunner`.
+- **Host-scoped secret tasks (builder call):** On `Mikoshi`, `all-secrets` / `post-switch` skip `generate-secrets` (which writes `GITHUB_TOKEN` to `secrets.fish` and would bypass `sefko`) and `generate-ssh-config` (which would conflict with HM-managed `~/.ssh/config` + `enklava`), running only `generate-age-key`. `Netrunner` keeps all three (`generate-secrets`, `generate-ssh-config`, `generate-age-key`).
 - Update `tests/test_company_workflow.py` to match the updated `Taskfile.yaml` (and add a test verifying `Mikoshi` builds from `.` and skips `ml-record-applied`).
 
 ---
