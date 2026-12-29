@@ -132,12 +132,9 @@ This sets macOS `ComputerName`/`LocalHostName`/`HostName` to `Mikoshi`, installs
      mkdir -p ~/.config/sefko
      (umask 077; read -rs -p "OP Service Account Token: " tok; printf '%s' "$tok" > ~/.config/sefko/op-service-account-token; echo)
      ```
-5. **Install terminal apps:**
-   - From `Netrunner`, push Thurm binaries to `Mikoshi`:
-     ```sh
-     thurm remote install
-     ```
-   - Download and install **Rex.app** (Superlogical) into `/Applications/Rex.app`.
+5. **Terminal apps (`Rex.app` & `thurm`/`thurmd`):**
+   - `rex-app` (Homebrew cask) and `thurm`/`thurmd`/`thurm-tailnet` (Nix package) are installed automatically during switch.
+   - *(Optional)* If your laptop's `Thurm.app` updates ahead of `flake.lock`, you can either run `task update && task universal-build` on `Mikoshi` or push matching binaries from `Netrunner` via `thurm remote install`.
 6. **LazyVim & optional secrets:**
    - Clone the LazyVim starter into `~/.config/nvim` if not already present (`neovim` and all LazyVim CLI dependencies are installed declaratively).
    - Optionally fetch Age key (`task all-secrets` on `Mikoshi` runs only `generate-age-key` and skips `secrets.fish` / `~/.ssh/config`), install private fonts (`task install-fonts`), and log in to Atuin (`task generate-atuin-key`).

@@ -72,6 +72,21 @@
         "type": "github"
       }
     },
+    "crane_2": {
+      "locked": {
+        "lastModified": 1797626930,
+        "narHash": "sha256-nyuiKlVSUR0uSPxoChkjRiOyr9zib9OAqIDFeCLYntU=",
+        "owner": "ipetkov",
+        "repo": "crane",
+        "rev": "d34be037e76a38deabf3b0e5605781e667f806f0",
+        "type": "github"
+      },
+      "original": {
+        "owner": "ipetkov",
+        "repo": "crane",
+        "type": "github"
+      }
+    },
     "darwin": {
       "inputs": {
         "nixpkgs": [
@@ -510,6 +525,22 @@
         "type": "github"
       }
     },
+    "nixpkgs_4": {
+      "locked": {
+        "lastModified": 1798263493,
+        "narHash": "sha256-Xzd94Vb2UCVgPn2bCJ3LAsga+oRiIb8/d8sUdNqcZNY=",
+        "owner": "NixOS",
+        "repo": "nixpkgs",
+        "rev": "dc6ea0273c338051f4e9a3cbfc6f6525e1a04aa0",
+        "type": "github"
+      },
+      "original": {
+        "owner": "NixOS",
+        "ref": "nixpkgs-unstable",
+        "repo": "nixpkgs",
+        "type": "github"
+      }
+    },
     "omp": {
       "flake": false,
       "locked": {
@@ -550,7 +581,29 @@
         "sefko": "sefko",
         "sofka": "sofka",
         "talhelper": "talhelper",
-        "talosctl": "talosctl"
+        "talosctl": "talosctl",
+        "thurm": "thurm"
+      }
+    },
+    "rust-overlay": {
+      "inputs": {
+        "nixpkgs": [
+          "thurm",
+          "nixpkgs"
+        ]
+      },
+      "locked": {
+        "lastModified": 1798450514,
+        "narHash": "sha256-ZrSXWbTothl+/j00NPIgtsMDZQpQ/SBO/QmHQ6HZhFI=",
+        "owner": "oxalica",
+        "repo": "rust-overlay",
+        "rev": "59def1d7dacad833286281f8bfa4c8da6a549088",
+        "type": "github"
+      },
+      "original": {
+        "owner": "oxalica",
+        "repo": "rust-overlay",
+        "type": "github"
       }
     },
     "sefko": {
@@ -680,6 +733,26 @@
       "original": {
         "owner": "nklmilojevic",
         "repo": "talosctl-flake",
+        "type": "github"
+      }
+    },
+    "thurm": {
+      "inputs": {
+        "crane": "crane_2",
+        "nixpkgs": "nixpkgs_4",
+        "rust-overlay": "rust-overlay"
+      },
+      "locked": {
+        "lastModified": 1798551275,
+        "narHash": "sha256-8aGtwa8zPnM39kA7ESbbe52ccyeeETTMoDPbEuNTxZw=",
+        "owner": "nklmilojevic",
+        "repo": "thurm",
+        "rev": "7309298b44ec90f48f7ad825fcd631bfd6f89174",
+        "type": "github"
+      },
+      "original": {
+        "owner": "nklmilojevic",
+        "repo": "thurm",
         "type": "github"
       }
     }

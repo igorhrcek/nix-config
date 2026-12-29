@@ -58,6 +58,9 @@
       inputs.home-manager.follows = "home-manager";
     };
 
+    # Keep thurm's own nixpkgs pin so it matches thurm.cachix.org binary cache.
+    thurm.url = "github:nklmilojevic/thurm";
+
     ddev = {
       url = "github:ddev/ddev";
       flake = false;

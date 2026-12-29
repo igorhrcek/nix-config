@@ -38,6 +38,7 @@
       "lm-studio"
       "nklmilojevic/katamaran/katamaran"
       "protonvpn"
+      "rex-app"
       "spotify"
       "tablepro"
       "visual-studio-code"
