@@ -1,68 +1,85 @@
 # Nix Configuration Repository
 
-Multi-host Nix configuration managing macOS (`nix-darwin` + Home Manager + Homebrew) and Linux (Home Manager) machines.
+A multi-host Nix configuration for managing macOS (`nix-darwin` + Home Manager + Homebrew) and Linux (Home Manager) systems using Nix flakes, Taskfile, and 1Password.
 
 ---
 
-## Hosts & Flake Layout
+## Structure
 
-| Host | Flake | Role |
-|------|-------|------|
-| `Netrunner` | `./hosts/netrunner` (`hosts/netrunner/flake.nix`) | Work MacBook Pro (wraps shared root flake + MailerLite & Scotty) |
-| `Mikoshi` | `.` (root `flake.nix`) | Personal Mac Mini M5 Pro remote LLM & dev server (zero work dependencies) |
-| `linux` | `.` (root `flake.nix`) | Linux Home Manager configuration |
-
-Each macOS host directory (`hosts/netrunner/`, `hosts/mikoshi/`) owns its own `system.nix` (Dock, macOS defaults, shells, remote/workstation settings), `homebrew.nix`, `home.nix`, and `packages.nix`. Shared packages live in `modules/shared/packages/` and shared Darwin plumbing in `modules/darwin/common.nix`.
+- **`flake.nix`**: Shared flake inputs, overlays, package sets, and system/Home Manager outputs.
+- **`hosts/`**: Per-host configuration directories (each macOS host owns its own system defaults, Dock, Homebrew packages, Home Manager config, and package selection).
+- **`modules/`**: Shared Darwin plumbing, program configurations, and composable package groups (`core`, `languages`, `k8s-cloud`, `ai-agents`, `workstation-extra`).
+- **`pkgs/`**: Local package derivations.
+- **`Taskfile.yaml`**: Convenience wrapper for building, switching, updating locks, and secret bootstrapping.
 
 ---
 
-## Daily Usage
+## Requirements
 
-`Taskfile.yaml` automatically selects the right flake (`./hosts/netrunner` on `Netrunner`, `.` on `Mikoshi`) from `scutil --get ComputerName`:
+- **Nix Package Manager** (Determinate Nix recommended)
+- **Taskfile** (`go-task`)
+- **1Password CLI** (`op`)
 
-- **`task universal-build`**: Build and switch the current machine.
-- **`task company-build`** *(Netrunner)*: Sync `base` with root `flake.lock`, update the `mailerlite` input, build, switch, and record the applied release.
-- **`task build`** / **`task switch`**: Build or apply separately.
-- **`task update`**: Update root `flake.lock` (and `hosts/netrunner/flake.lock` on `Netrunner`). Because Nix flattens `base` (`path:../..`) into `hosts/netrunner/flake.lock`, run `task company-build` or `nix flake update base --flake ./hosts/netrunner` after pulling root `flake.lock` updates onto `Netrunner`.
-- **`task clean`**: Remove `./result`.
+### Install Taskfile
+```sh
+sh -c "$(curl --location https://taskfile.dev/install.sh)" -- -d -b ~/.local/bin
+export PATH="$HOME/.local/bin:$PATH"
+```
 
 ---
 
-## Mikoshi One-Time Bootstrap Checklist
+## Quick Start
 
-1. **Install Determinate Nix & clone this repo** (on `Mikoshi`, no MailerLite repo or work GitHub token required):
+1. Clone the repository:
    ```sh
-   git clone https://github.com/igorhrcek/nix-config ~/Projects/private/nix-config
-   cd ~/Projects/private/nix-config
+   git clone https://github.com/igorhrcek/nix-config
+   cd nix-config
    ```
-   Install Determinate Nix if not yet installed:
+2. Install Nix (if not already installed):
    ```sh
-   curl --proto '=https' --tlsv1.2 -sSf -L https://install.determinate.systems/nix | sh -s -- install --no-confirm
+   task setup-nix
    ```
-2. **Initial build & switch** (sets macOS hostname/ComputerName to `Mikoshi` and enables SSH, Tailscale daemon, Screen Sharing, `omlx`, `enklava`, and `sefko`):
+3. Build and apply the configuration for the current host:
    ```sh
-   nix build .#darwinConfigurations.Mikoshi.system
-   sudo ./result/sw/bin/darwin-rebuild switch --flake .#Mikoshi
+   task universal-build
    ```
-   Subsequent updates can use `task universal-build`.
-3. **Register Mikoshi's Secure Enclave SSH & Git signing key with GitHub** (zero private key on disk, zero GUI prompts):
-   ```sh
-   enklava github add --key-file ~/.ssh/id_enclave_github
-   ```
-4. **Configure `sefko` for headless 1Password secrets**:
-   - Create a dedicated `Mikoshi` vault in 1Password containing `GitHub Personal Access Token` (field: `token`).
-   - Create a 1Password Service Account scoped **only** to the `Mikoshi` vault.
-   - Save the Service Account token on `Mikoshi`:
-     ```sh
-     mkdir -p ~/.config/sefko
-     printf '%s' '<YOUR_OP_SERVICE_ACCOUNT_TOKEN>' > ~/.config/sefko/op-service-account-token
-     chmod 600 ~/.config/sefko/op-service-account-token
-     ```
-5. **Install terminal apps**:
-   - From `Netrunner`, push Thurm binaries to `Mikoshi`: `thurm remote install`
-   - Install **Rex.app** from Superlogical into `/Applications/Rex.app`.
-6. **LazyVim**:
-   - Clone the LazyVim starter into `~/.config/nvim` if not already present (`neovim` and all LazyVim CLI dependencies are installed declaratively).
+
+For detailed machine-specific bootstrap procedures, see [START.md](START.md).
+
+---
+
+## Available Tasks
+
+### Basic Tasks
+- **`task build`**: Build the configuration for the current host.
+- **`task switch`**: Apply the built configuration.
+- **`task universal-build`**: Build and apply the configuration in one step.
+- **`task update`**: Update flake lockfile(s).
+- **`task clean`**: Remove `./result` build artifacts.
+- **`task edit`**: Open `flake.nix` in `$EDITOR`.
+- **`task status`**: Show current `nix-darwin` status (`--dry-run`).
+
+### Secret & Bootstrap Tasks
+- **`task post-switch`**: Verify 1Password CLI login and generate host-appropriate secrets.
+- **`task check-op-signin`**: Verify 1Password CLI authentication.
+- **`task all-secrets`**: Generate secret files for the current host.
+- **`task generate-secrets`**: Generate shell environment secrets.
+- **`task generate-ssh-config`**: Generate `~/.ssh/config` from 1Password.
+- **`task generate-atuin-key`**: Log in to Atuin sync interactively.
+- **`task generate-age-key`**: Fetch the Age encryption key from 1Password.
+- **`task install-fonts`**: Install private fonts from 1Password (macOS only).
+
+---
+
+## System-Specific Configurations
+
+### macOS (Darwin)
+- Uses **nix-darwin** for declarative system preferences, services, and `launchd` agents/daemons.
+- Uses **Home Manager** for user packages and dotfiles.
+- Uses **nix-homebrew** for declarative Homebrew taps, formulae, casks, and Mac App Store apps.
+
+### Linux
+- Uses **Home Manager** for user packages and dotfiles.
 
 ---
 
@@ -71,3 +88,23 @@ Each macOS host directory (`hosts/netrunner/`, `hosts/mikoshi/`) owns its own `s
 ```sh
 python3 -m unittest discover -s tests -v
 ```
+
+---
+
+## License
+
+MIT License
+
+```
+Permission is hereby granted, free of charge, to any person obtaining a copy of this software and associated documentation files (the "Software"), to deal in the Software without restriction, including without limitation the rights to use, copy, modify, merge, publish, distribute, sublicense, and/or sell copies of the Software, and to permit persons to whom the Software is furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
+```
+
+---
+
+## Acknowledgments
+
+This configuration is inspired by various Nix community members and configurations.
