@@ -45,6 +45,11 @@ in {
   # Boot-time tailscaled daemon so Mikoshi rejoins Tailscale before GUI login.
   services.tailscale.enable = true;
 
+  # Workaround for nix-darwin#1915: Tailscale >= 1.104 opens /etc/resolver/ts.net
+  # via Go os.Root (openat), which rejects nix-darwin's symlink into /nix/store
+  # ("openat ts.net: path escapes from parent"). Let tailscaled manage it directly.
+  environment.etc."resolver/ts.net".enable = lib.mkForce false;
+
   # Keep the remote server awake and recover cleanly after power loss.
   power = {
     restartAfterPowerFailure = true;
@@ -76,6 +81,47 @@ in {
       ];
       StandardOutPath = "/var/log/nix-gc.log";
       StandardErrorPath = "/var/log/nix-gc.log";
+    };
+  };
+
+  # Daily pull-and-rebuild from main (skips if working tree has local changes).
+  launchd.user.agents.nix-auto-update = let
+    autoUpdateScript = pkgs.writeShellScript "mikoshi-nix-auto-update" ''
+      set -euo pipefail
+      export PATH="${nixBin}:/run/current-system/sw/bin:/opt/homebrew/bin:/usr/bin:/bin:/usr/sbin:/sbin"
+      repo="/Users/${user}/Projects/private/nix-config"
+
+      echo "=== $(/bin/date '+%F %T') starting nix-auto-update ==="
+      if [ ! -d "$repo/.git" ]; then
+        echo "Repo not found at $repo; skipping."
+        exit 0
+      fi
+
+      cd "$repo"
+      if ! ${pkgs.git}/bin/git diff --quiet || ! ${pkgs.git}/bin/git diff --cached --quiet; then
+        echo "Working tree has uncommitted changes; skipping."
+        exit 0
+      fi
+
+      ${pkgs.git}/bin/git pull --ff-only
+      ${nixBin}/nix build .#darwinConfigurations.Mikoshi.system
+      /usr/bin/sudo ./result/sw/bin/darwin-rebuild switch --flake .#Mikoshi
+      echo "=== $(/bin/date '+%F %T') nix-auto-update complete ==="
+    '';
+  in {
+    command = "${autoUpdateScript}";
+    serviceConfig = {
+      RunAtLoad = false;
+      ProcessType = "Background";
+      LowPriorityIO = true;
+      StartCalendarInterval = [
+        {
+          Hour = 4;
+          Minute = 0;
+        }
+      ];
+      StandardOutPath = "/Users/${user}/Library/Logs/nix-auto-update.log";
+      StandardErrorPath = "/Users/${user}/Library/Logs/nix-auto-update.log";
     };
   };
 
