@@ -1,14 +1,19 @@
 {
   inputs,
-  pkgs,
   ...
 }: {
   imports = [inputs.thurm.homeManagerModules.default];
 
-  # Install thurm, thurmd, and thurm-tailnet declaratively on Mikoshi while
-  # leaving ~/.config/thurm/config.toml writable for `thurm set` / remote setup.
+  # Leave binaries unmanaged (package = null on macOS) so Thurm.app installed
+  # via DMG owns and auto-updates `thurm`, `thurmd`, and `thurm-tailnet`.
   programs.thurm = {
     enable = true;
-    package = inputs.thurm.packages.${pkgs.stdenv.hostPlatform.system}.thurm;
+
+    settings = {
+      tailscale = {
+        enabled = true;
+        hostname = "mikoshi-thurm";
+      };
+    };
   };
 }
