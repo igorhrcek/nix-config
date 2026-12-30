@@ -135,7 +135,14 @@ This sets macOS `ComputerName`/`LocalHostName`/`HostName` to `Mikoshi`, installs
 5. **Terminal apps (`Rex.app` & `Thurm.app`):**
    - `rex-app` (Homebrew cask) is installed automatically during switch.
    - Install `Thurm.app` manually from [Thurm.dmg](https://github.com/nklmilojevic/thurm/releases/latest/download/Thurm.dmg) (or [Thurm-tip.dmg](https://github.com/nklmilojevic/thurm/releases/download/tip/Thurm-tip.dmg)), then run **Thurm > Integrations > Install Command-Line Tool**. `programs.thurm` keeps `package = null` so the app owns `thurm`/`thurmd` while declaratively persisting `[tailscale]` in `~/.config/thurm/config.toml`.
-6. **LazyVim & optional secrets:**
+6. **Browser automation (`anomalyco/browse`):**
+   - Nix installs `browse`, runs the relay daemon via `launchd` (`ai.opencode.browse.relay`, listening on `0.0.0.0:19988` for local and Tailscale browsers while keeping the HTTP API on `127.0.0.1`), and wires the `browse` MCP server into Antigravity CLI, Claude Code, Codex, VS Code, LM Studio, and OMP.
+   - Install the **OpenCode Browse** extension in your Chromium browser (on Mikoshi and/or Netrunner), then pair it by running:
+     ```sh
+     browse pair
+     ```
+     (For a remote browser on Netrunner over Tailscale, enter Mikoshi's Tailscale address / MagicDNS name and the one-time pairing code under **Connect an agent on another computer** in the extension. Avoid running `browse install`—it would copy a self-updating binary into `~/.local/bin/browse`.)
+7. **LazyVim & optional secrets:**
    - Clone the LazyVim starter into `~/.config/nvim` if not already present (`neovim` and all LazyVim CLI dependencies are installed declaratively).
    - Optionally fetch Age key (`task all-secrets` on `Mikoshi` runs only `generate-age-key` and skips `secrets.fish` / `~/.ssh/config`), install private fonts (`task install-fonts`), and log in to Atuin (`task generate-atuin-key`).
 

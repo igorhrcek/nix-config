@@ -136,6 +136,7 @@
       })
       (final: _prev: {
         omlx = final.callPackage ./pkgs/omlx.nix {};
+        browse = final.callPackage ./pkgs/browse.nix {};
       })
       (import ./modules/shared/overlays/llm.nix)
       (import ./modules/shared/overlays/hadolint.nix)
