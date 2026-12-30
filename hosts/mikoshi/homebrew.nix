@@ -12,6 +12,7 @@
       "can1357/homebrew-tap" = inputs.omp;
       "deepanshumishraa/tap" = inputs.leaf;
       "nklmilojevic/homebrew-katamaran" = inputs.homebrew-katamaran;
+      "rtzll/homebrew-tap" = inputs.sap;
     };
     mutableTaps = true;
   };
@@ -27,6 +28,7 @@
       "llama.cpp"
       "can1357/tap/omp"
       "deepanshumishraa/tap/leaf"
+      "rtzll/tap/git-sap"
     ];
 
     casks = [

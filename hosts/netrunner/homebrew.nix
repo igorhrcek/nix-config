@@ -13,6 +13,7 @@
       "vitobotta/tap" = inputs.hetzner_k3s;
       "can1357/homebrew-tap" = inputs.omp;
       "deepanshumishraa/tap" = inputs.leaf;
+      "rtzll/homebrew-tap" = inputs.sap;
     };
     mutableTaps = true;
   };
@@ -35,6 +36,7 @@
       "vitobotta/tap/hetzner_k3s"
       "can1357/tap/omp"
       "deepanshumishraa/tap/leaf"
+      "rtzll/tap/git-sap"
     ];
 
     casks = [
