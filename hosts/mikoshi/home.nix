@@ -20,6 +20,7 @@ in {
         ../../modules/darwin/programs/browse
         ../../modules/darwin/programs/omlx
         ../../modules/darwin/programs/enklava
+        ../../modules/darwin/programs/sap
         ../../modules/darwin/programs/sefko
         ../../modules/darwin/programs/thurm
       ];

@@ -578,6 +578,7 @@
         "nixpkgs": "nixpkgs_2",
         "nixpkgs-stable": "nixpkgs-stable",
         "omp": "omp",
+        "sap": "sap",
         "sefko": "sefko",
         "sofka": "sofka",
         "talhelper": "talhelper",
@@ -603,6 +604,22 @@
       "original": {
         "owner": "oxalica",
         "repo": "rust-overlay",
+        "type": "github"
+      }
+    },
+    "sap": {
+      "flake": false,
+      "locked": {
+        "lastModified": 1798545398,
+        "narHash": "sha256-OHmTSqn/c4BaOXpSfAFyGULUIEH/4ugmaB+PikkRY4Q=",
+        "owner": "rtzll",
+        "repo": "homebrew-tap",
+        "rev": "81438e771782972d16948b675274466c8db801f0",
+        "type": "github"
+      },
+      "original": {
+        "owner": "rtzll",
+        "repo": "homebrew-tap",
         "type": "github"
       }
     },

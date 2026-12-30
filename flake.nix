@@ -81,6 +81,11 @@
       flake = false;
     };
 
+    sap = {
+      url = "github:rtzll/homebrew-tap";
+      flake = false;
+    };
+
     homebrew-bundle = {
       url = "github:homebrew/homebrew-bundle";
       flake = false;

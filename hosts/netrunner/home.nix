@@ -13,6 +13,7 @@ in {
         ../../modules/shared/home-manager.nix
         ../../modules/shared/programs/krewfile.nix
         ../../modules/darwin/programs/1password-agent
+        ../../modules/darwin/programs/sap
       ];
 
       home = {
