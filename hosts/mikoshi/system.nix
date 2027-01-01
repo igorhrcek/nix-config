@@ -57,8 +57,17 @@ in {
   };
 
   system.activationScripts.power.text = lib.mkAfter ''
-    pmset -a sleep 0 disksleep 0 womp 1 tcpkeepalive 1
+    pmset -a sleep 0 disksleep 0 powernap 0 womp 1 tcpkeepalive 1
   '';
+
+  # Raise Apple Silicon Metal wired memory cap (default ~17.8 GB on 24 GB RAM)
+  # so oMLX can run larger local models without paging/throttling.
+  launchd.daemons.iogpu-wired-limit = {
+    command = "/usr/sbin/sysctl -w iogpu.wired_limit_mb=20480";
+    serviceConfig = {
+      RunAtLoad = true;
+    };
+  };
 
   # Touch ID does not work over SSH; pubkey SSH + Tailscale ACLs are the perimeter.
   security.sudo.extraConfig = ''
