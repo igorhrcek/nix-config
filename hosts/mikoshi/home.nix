@@ -18,6 +18,7 @@ in {
         ../../modules/shared/programs/krewfile.nix
         ../../modules/shared/programs/rex
         ../../modules/darwin/programs/browse
+        ../../modules/darwin/programs/caddy
         ../../modules/darwin/programs/omlx
         ../../modules/darwin/programs/enklava
         ../../modules/darwin/programs/sap

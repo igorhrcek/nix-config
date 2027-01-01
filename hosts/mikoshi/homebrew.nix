@@ -9,6 +9,7 @@
     taps = {
       "homebrew/homebrew-core" = inputs.homebrew-core;
       "homebrew/homebrew-cask" = inputs.homebrew-cask;
+      "ddev/ddev" = inputs.ddev;
       "can1357/homebrew-tap" = inputs.omp;
       "deepanshumishraa/tap" = inputs.leaf;
       "nklmilojevic/homebrew-katamaran" = inputs.homebrew-katamaran;
@@ -26,6 +27,11 @@
     brews = [
       "atuin"
       "llama.cpp"
+      # Fully-qualified so nix-darwin emits `trusted: true`; cleanup rewrites
+      # the trust store from the Brewfile, wiping any manual `brew trust`.
+      "ddev/ddev/ddev"
+      "mkcert"
+      "nss"
       "can1357/tap/omp"
       "deepanshumishraa/tap/leaf"
       "rtzll/tap/git-sap"

@@ -142,6 +142,7 @@
       (final: _prev: {
         omlx = final.callPackage ./pkgs/omlx.nix {};
         browse = final.callPackage ./pkgs/browse.nix {};
+        caddy-cloudflare = final.callPackage ./pkgs/caddy-cloudflare.nix {};
       })
       (import ./modules/shared/overlays/llm.nix)
       (import ./modules/shared/overlays/hadolint.nix)

@@ -17,6 +17,11 @@
       env = "GH_TOKEN";
       validate.url = "https://api.github.com/user";
     };
+    secrets.cloudflare = {
+      ref = "op://Mikoshi/Cloudflare DNS Token/token";
+      env = "CLOUDFLARE_API_TOKEN";
+      validate.url = "https://api.cloudflare.com/client/v4/user/tokens/verify";
+    };
     wrappers.gh = {
       package = pkgs.gh;
       secret = "github";

@@ -149,6 +149,79 @@ in {
     };
   };
 
+  # Reverse proxy on Tailscale IPv4 (:80/:443/:8026) with Let's Encrypt wildcard TLS
+  # for *.igor.fail via Cloudflare DNS-01. Runs as root so it can bind ports 80/443
+  # without colliding with DDEV's router on 127.0.0.1:80/443.
+  launchd.daemons.caddy = {
+    script = ''
+      set -euo pipefail
+
+      mkdir -p /var/lib/caddy/data /var/lib/caddy/config
+      chmod 755 /var/lib/caddy
+      chmod 700 /var/lib/caddy/data /var/lib/caddy/config
+
+      ts_ip=""
+      for _ in $(seq 1 30); do
+        ts_ip="$(${pkgs.tailscale}/bin/tailscale ip -4 2>/dev/null | head -n 1 || true)"
+        if [ -n "$ts_ip" ]; then
+          break
+        fi
+        sleep 2
+      done
+
+      if [ -z "$ts_ip" ]; then
+        echo "caddy: Tailscale IPv4 not available yet; retrying" >&2
+        exit 1
+      fi
+
+      printf 'bind %s\n' "$ts_ip" > /var/lib/caddy/tailscale-bind.caddy.tmp
+      chmod 644 /var/lib/caddy/tailscale-bind.caddy.tmp
+      mv /var/lib/caddy/tailscale-bind.caddy.tmp /var/lib/caddy/tailscale-bind.caddy
+
+      sefko_sock="${homeDir}/.local/state/sefko/agent.sock"
+      for _ in $(seq 1 30); do
+        if [ -S "$sefko_sock" ]; then
+          break
+        fi
+        sleep 1
+      done
+
+      if [ ! -S "$sefko_sock" ]; then
+        echo "caddy: waiting for sefko agent socket at $sefko_sock" >&2
+        exit 1
+      fi
+
+      CLOUDFLARE_API_TOKEN="$(
+        /usr/bin/sudo -H -u ${user} ${sefkoPkg}/bin/sefko \
+          --config "${homeDir}/.config/sefko/config.toml" \
+          --socket "$sefko_sock" \
+          get cloudflare
+      )"
+      export CLOUDFLARE_API_TOKEN
+
+      if [ -z "$CLOUDFLARE_API_TOKEN" ]; then
+        echo "caddy: sefko returned empty cloudflare secret (op://Mikoshi/Cloudflare DNS Token/token)" >&2
+        exit 1
+      fi
+
+      export XDG_DATA_HOME=/var/lib/caddy/data
+      export XDG_CONFIG_HOME=/var/lib/caddy/config
+
+      exec ${pkgs.caddy-cloudflare}/bin/caddy run \
+        --config "${homeDir}/.config/caddy/Caddyfile" \
+        --adapter caddyfile
+    '';
+    serviceConfig = {
+      Label = "org.nixos.caddy";
+      ProcessType = "Background";
+      RunAtLoad = true;
+      KeepAlive = true;
+      ThrottleInterval = 30;
+      StandardOutPath = "/var/log/caddy.log";
+      StandardErrorPath = "/var/log/caddy.log";
+    };
+  };
+
   # Touch ID does not work over SSH; pubkey SSH + Tailscale ACLs are the perimeter.
   security.sudo.extraConfig = ''
     ${user} ALL=(ALL) NOPASSWD: ALL

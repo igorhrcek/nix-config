@@ -125,7 +125,9 @@ This sets macOS `ComputerName`/`LocalHostName`/`HostName` to `Mikoshi`, installs
    enklava github add --key-file ~/.ssh/id_enclave_github
    ```
 4. **Configure `sefko` with a scoped 1Password Service Account** (avoids 1Password GUI prompts for unattended agents):
-   - In 1Password.com, create a dedicated **`Mikoshi`** vault containing `GitHub Personal Access Token` (field: `token`).
+   - In 1Password.com, create a dedicated **`Mikoshi`** vault containing:
+     - `GitHub Personal Access Token` (field: `token`)
+     - `Cloudflare DNS Token` (field: `token`, scoped to `Zone:DNS:Edit` on `igor.fail`)
    - Create a 1Password Service Account scoped **only** to the `Mikoshi` vault.
    - Save the token without putting it in shell history:
      ```sh
@@ -142,7 +144,16 @@ This sets macOS `ComputerName`/`LocalHostName`/`HostName` to `Mikoshi`, installs
      browse pair
      ```
      (For a remote browser on Netrunner over Tailscale, enter Mikoshi's Tailscale address / MagicDNS name and the one-time pairing code under **Connect an agent on another computer** in the extension. Avoid running `browse install`—it would copy a self-updating binary into `~/.local/bin/browse`.)
-7. **LazyVim & optional secrets:**
+7. **HTTPS reverse proxy (`*.igor.fail`) & DDEV over Tailscale:**
+   - In Cloudflare DNS for `igor.fail`, create a wildcard `A` record `*` → Mikoshi's Tailscale IP (`tailscale ip -4`) with **Proxy status: DNS only (grey cloud)**.
+   - Ensure `Cloudflare DNS Token` (field: `token`) is in your 1Password **`Mikoshi`** vault; `org.nixos.caddy` fetches `CLOUDFLARE_API_TOKEN` in memory from `sefko` at startup (no plaintext token on disk).
+   - Initialize `mkcert`'s local CA and DDEV globals once (DDEV stays on `127.0.0.1:80/443`, while Caddy binds Mikoshi's Tailscale IP on `:80/:443/:8026`; macOS Keychain trust in `mkcert -install` can be ignored headless since Caddy serves Let's Encrypt TLS):
+     ```sh
+     mkcert -install || true
+     ddev config global --project-tld=igor.fail --router-bind-all-interfaces=false
+     ```
+   - Expose plain `docker compose` apps with `caddy-route add <subdomain> <port>` (e.g. `caddy-route add myapp 3000` → `https://myapp.igor.fail`). `https://omlx.igor.fail` is pre-wired to oMLX (`127.0.0.1:8000`), and all unmatched `*.igor.fail` hosts automatically route to DDEV.
+8. **LazyVim & optional secrets:**
    - Clone the LazyVim starter into `~/.config/nvim` if not already present (`neovim` and all LazyVim CLI dependencies are installed declaratively).
    - Optionally fetch Age key (`task all-secrets` on `Mikoshi` runs only `generate-age-key` and skips `secrets.fish` / `~/.ssh/config`), install private fonts (`task install-fonts`), and log in to Atuin (`task generate-atuin-key`).
 
