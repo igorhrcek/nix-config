@@ -137,27 +137,4 @@ in {
     run mkdir -p ${lib.escapeShellArg logDir}
     run ${configureBrowse}
   '';
-
-  launchd.agents.browse = {
-    enable = true;
-    config = {
-      Label = "ai.opencode.browse.relay";
-      ProgramArguments = [
-        "${pkgs.browse}/bin/browse"
-        "serve"
-      ];
-      EnvironmentVariables = {
-        HOME = homeDir;
-        OPENCODE_BROWSER_AUTO_UPDATE = "off";
-        PATH = "${config.home.profileDirectory}/bin:/run/current-system/sw/bin:/opt/homebrew/bin:/usr/bin:/bin:/usr/sbin:/sbin";
-      };
-      ProcessType = "Background";
-      RunAtLoad = true;
-      KeepAlive = true;
-      WorkingDirectory = homeDir;
-      StandardOutPath = "${logDir}/relay.log";
-      StandardErrorPath = "${logDir}/relay.log";
-      ThrottleInterval = 10;
-    };
-  };
 }

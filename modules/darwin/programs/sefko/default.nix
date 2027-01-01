@@ -1,6 +1,7 @@
 {
   config,
   inputs,
+  lib,
   pkgs,
   ...
 }: {
@@ -22,4 +23,8 @@
       bypassEnv = ["GITHUB_TOKEN"];
     };
   };
+
+  # Run as a boot-time system LaunchDaemon (hosts/mikoshi/system.nix) so sefko
+  # is available over SSH before any GUI login.
+  launchd.agents.sefko.enable = lib.mkForce false;
 }

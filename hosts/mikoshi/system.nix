@@ -1,4 +1,5 @@
 {
+  config,
   lib,
   pkgs,
   ...
@@ -6,6 +7,8 @@
   nixBin = "/nix/var/nix/profiles/default/bin";
   hostName = "Mikoshi";
   user = "igor";
+  homeDir = "/Users/${user}";
+  sefkoPkg = config.home-manager.users.${user}.programs.sefko.package;
 in {
   networking = {
     inherit hostName;
@@ -66,6 +69,83 @@ in {
     command = "/usr/sbin/sysctl -w iogpu.wired_limit_mb=20480";
     serviceConfig = {
       RunAtLoad = true;
+    };
+  };
+
+  # Boot-time headless daemons (run as igor before any GUI login).
+  launchd.daemons.omlx = {
+    serviceConfig = {
+      Label = "ai.omlx.server";
+      UserName = user;
+      GroupName = "staff";
+      ProgramArguments = [
+        "${homeDir}/.local/bin/omlx"
+        "serve"
+        "--host"
+        "127.0.0.1"
+      ];
+      EnvironmentVariables = {
+        HOME = homeDir;
+        OMLX_SUPERVISED = "launchd";
+        OMLX_NIX_WHEEL = pkgs.omlx.wheel;
+        PATH = "${homeDir}/.local/bin:/usr/bin:/bin:/usr/sbin:/sbin";
+      };
+      ProcessType = "Interactive";
+      RunAtLoad = true;
+      KeepAlive = true;
+      WorkingDirectory = homeDir;
+      StandardOutPath = "${homeDir}/Library/Logs/omlx/omlx.log";
+      StandardErrorPath = "${homeDir}/Library/Logs/omlx/omlx.log";
+      ThrottleInterval = 30;
+    };
+  };
+
+  launchd.daemons.sefko = {
+    script = ''
+      mkdir -p ${homeDir}/.local/state/sefko
+      chmod 700 ${homeDir}/.local/state/sefko
+      exec ${sefkoPkg}/bin/sefko agent \
+        --config ${homeDir}/.config/sefko/config.toml \
+        --socket ${homeDir}/.local/state/sefko/agent.sock
+    '';
+    serviceConfig = {
+      UserName = user;
+      GroupName = "staff";
+      EnvironmentVariables = {
+        HOME = homeDir;
+        NIX_SSL_CERT_FILE = "/etc/ssl/certs/ca-certificates.crt";
+      };
+      ProcessType = "Interactive";
+      RunAtLoad = true;
+      KeepAlive = {
+        SuccessfulExit = false;
+      };
+      WorkingDirectory = homeDir;
+      ThrottleInterval = 10;
+    };
+  };
+
+  launchd.daemons.browse = {
+    serviceConfig = {
+      Label = "ai.opencode.browse.relay";
+      UserName = user;
+      GroupName = "staff";
+      ProgramArguments = [
+        "${pkgs.browse}/bin/browse"
+        "serve"
+      ];
+      EnvironmentVariables = {
+        HOME = homeDir;
+        OPENCODE_BROWSER_AUTO_UPDATE = "off";
+        PATH = "${homeDir}/.nix-profile/bin:/run/current-system/sw/bin:/opt/homebrew/bin:/usr/bin:/bin:/usr/sbin:/sbin";
+      };
+      ProcessType = "Background";
+      RunAtLoad = true;
+      KeepAlive = true;
+      WorkingDirectory = homeDir;
+      StandardOutPath = "${homeDir}/Library/Logs/browse/relay.log";
+      StandardErrorPath = "${homeDir}/Library/Logs/browse/relay.log";
+      ThrottleInterval = 10;
     };
   };
 

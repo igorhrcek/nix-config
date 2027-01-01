@@ -29,29 +29,4 @@ in {
     run mkdir -p ${lib.escapeShellArg logDir}
     run ${installOmlx} || warnEcho "omlx ${omlx.version} install failed; run ${installOmlx} to retry"
   '';
-
-  launchd.agents.omlx = {
-    enable = true;
-    config = {
-      Label = "ai.omlx.server";
-      ProgramArguments = [
-        "${binDir}/omlx"
-        "serve"
-        "--host"
-        "127.0.0.1"
-      ];
-      EnvironmentVariables = {
-        OMLX_SUPERVISED = "launchd";
-        OMLX_NIX_WHEEL = omlx.wheel;
-        PATH = "${binDir}:/usr/bin:/bin:/usr/sbin:/sbin";
-      };
-      ProcessType = "Interactive";
-      RunAtLoad = true;
-      KeepAlive = true;
-      WorkingDirectory = homeDir;
-      StandardOutPath = "${logDir}/omlx.log";
-      StandardErrorPath = "${logDir}/omlx.log";
-      ThrottleInterval = 30;
-    };
-  };
 }
